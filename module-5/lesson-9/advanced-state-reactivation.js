@@ -9,27 +9,33 @@ const accounts = [
     {
         id: 102,
         status: "active",
-        balance: 300,
+        balance: 600,
         dailyOutgoingLimit: 500,
-        maxIncomingBalance: 1000
+        maxIncomingBalance: 1100
+    },
+    {
+        id: 103,
+        status: "active",
+        balance: 400,
+        dailyOutgoingLimit: 300,
+        maxIncomingBalance: 800
     }
 ];
 
-const batchState = {
-    processedTransferIds: [8001, 8002],
-    outgoingByAccountId: new Map([
-        [101, 150],
-        [103, 100]
-    ]),
-    incomingByAccountId: new Map([
-        [102, 150],
-        [101, 100]
-    ])
-};
+const outgoing = new Map([
+    [101, 150],
+    [102, 200]
+]);
+
+const incoming = new Map([
+    [101, 100],
+    [102, 50],
+    [103, 200]
+]);
 
 const request = {
-    transferId: 8003,
+    id: 8003,
     fromAccountId: 101,
     toAccountId: 102,
-    amount: 200
+    amount: 250
 };
