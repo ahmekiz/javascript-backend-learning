@@ -185,6 +185,66 @@ function applyTransfer(outgoing, incoming, processedTransferIds, request) {
     processedTransferIds.add(request.id)
 }
 */
+const accounts = [
+    {
+        id: 101,
+        status: "active",
+        balance: 900,
+        dailyOutgoingLimit: 700,
+        maxIncomingBalance: 1500
+    },
+    {
+        id: 102,
+        status: "active",
+        balance: 500,
+        dailyOutgoingLimit: 500,
+        maxIncomingBalance: 1200
+    },
+    {
+        id: 103,
+        status: "blocked",
+        balance: 300,
+        dailyOutgoingLimit: 400,
+        maxIncomingBalance: 1000
+    }
+];
+
+const outgoing = new Map([
+    [101, 200]
+]);
+
+const incoming = new Map([
+    [102, 100]
+]);
+
+const processedTransferIds = new Set(["TR-001"]);
+
+const requests = [
+    {
+        id: "TR-002",
+        fromAccountId: 101,
+        toAccountId: 102,
+        amount: 300
+    },
+    {
+        id: "TR-003",
+        fromAccountId: 101,
+        toAccountId: 102,
+        amount: 250
+    },
+    {
+        id: "TR-004",
+        fromAccountId: 102,
+        toAccountId: 103,
+        amount: 150
+    },
+    {
+        id: "TR-002",
+        fromAccountId: 101,
+        toAccountId: 102,
+        amount: 100
+    }
+];
 
 getCurrentBalance(account, outgoing, incoming)
 
