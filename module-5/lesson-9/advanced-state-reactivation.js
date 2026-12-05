@@ -143,5 +143,6 @@ const request = {
 };
 
 function isDuplicateTransfer(processedTransferIds, request) {
-
+    return processedTransferIds.has(request.id)
 }
+console.log(isDuplicateTransfer(processedTransferIds, request));
