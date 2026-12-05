@@ -141,3 +141,7 @@ const request = {
     toAccountId: 102,
     amount: 300
 };
+
+function isDuplicateTransfer(processedTransferIds, request) {
+
+}
