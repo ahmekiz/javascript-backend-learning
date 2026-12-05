@@ -90,4 +90,9 @@ const request = {
     amount: 200
 };
 
-function canTransferByDailyLimit(account, outgoing, request) {}
+function canTransferByDailyLimit(account, outgoing, request) {
+    const outgoingBalance = outgoing.get(account.id) ?? 0;
+    const requestOutgoing = request.amount
+    const totalOutgoing = outgoingBalance + requestOutgoing
+    return totalOutgoing <= account.dailyOutgoingLimit
+}
