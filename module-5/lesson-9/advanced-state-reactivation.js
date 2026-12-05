@@ -128,7 +128,7 @@ function canReceiveTransfer(account, outgoing, incoming, request) {
     return projectedBalance <= account.maxIncomingBalance 
 }
 */
-
+/*
 const processedTransferIds = new Set([
     "TR-001",
     "TR-002",
@@ -145,4 +145,29 @@ const request = {
 function isDuplicateTransfer(processedTransferIds, request) {
     return processedTransferIds.has(request.id)
 }
-console.log(isDuplicateTransfer(processedTransferIds, request));
+*/
+
+const outgoing = new Map([
+    [101, 250],
+    [102, 100]
+]);
+
+const incoming = new Map([
+    [102, 200]
+]);
+
+const processedTransferIds = new Set([
+    "TR-001",
+    "TR-002"
+]);
+
+const request = {
+    id: "TR-003",
+    fromAccountId: 101,
+    toAccountId: 103,
+    amount: 300
+};
+
+function applyTransfer(outgoing, incoming, processedTransferIds, request) {
+
+}
