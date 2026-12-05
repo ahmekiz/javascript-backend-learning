@@ -169,5 +169,18 @@ const request = {
 };
 
 function applyTransfer(outgoing, incoming, processedTransferIds, request) {
-
+    if(isDuplicateTransfer(processedTransferIds, request)) {
+        return null
+    }
+    if(!outgoing.has(request.fromAccountId)) {
+        outgoing.set(request.fromAccountId, 0)
+    }
+    if(!incoming.has(request.toAccountId)) {
+        incoming.set(request.toAccountId, 0)
+    }
+    const projectedOutgoing = outgoing.get(request.fromAccountId) + request.amount;
+    const projectedIncoming = incoming.get(request.toAccountId) + request.account;
+    outgoing.set(request.fromAccountId, projectedOutgoing)
+    incoming.set(request.toAccountId, projectedIncoming)
+    processedTransferIds.add(request.id)
 }
