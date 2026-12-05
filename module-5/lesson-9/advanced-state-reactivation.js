@@ -1,3 +1,4 @@
+/*
 const accounts = [
     {
         id: 101,
@@ -45,4 +46,25 @@ function getCurrentBalance(account, outgoing, incoming) {
     const totalIncoming = incoming.get(account.id) ?? 0
     const currentBalance = (account.balance ?? 0) + totalIncoming - totalOutgoing
     return currentBalance
+}
+*/
+const account = {
+    id: 101,
+    balance: 900,
+    dailyOutgoingLimit: 700
+};
+
+const outgoing = new Map([
+    [101, 400],
+    [102, 150]
+]);
+
+const request = {
+    fromAccountId: 101,
+    toAccountId: 102,
+    amount: 350
+};
+
+function canTransferByDailyLimit(account, outgoing, request) {
+
 }
