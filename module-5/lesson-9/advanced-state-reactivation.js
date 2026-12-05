@@ -73,6 +73,7 @@ function canTransferByDailyLimit(account, outgoing, request) {
     return totalOutgoing <= account.dailyOutgoingLimit
 }
 */
+/*
 const account = {
     id: 103,
     balance: 800,
@@ -95,4 +96,31 @@ function canTransferByDailyLimit(account, outgoing, request) {
     const requestOutgoing = request.amount
     const totalOutgoing = outgoingBalance + requestOutgoing
     return totalOutgoing <= account.dailyOutgoingLimit
+}
+*/
+const account = {
+    id: 102,
+    status: "active",
+    balance: 800,
+    dailyOutgoingLimit: 600,
+    maxIncomingBalance: 1200
+};
+
+const outgoing = new Map([
+    [102, 150]
+]);
+
+const incoming = new Map([
+    [102, 300]
+]);
+
+const request = {
+    id: "TR-003",
+    fromAccountId: 101,
+    toAccountId: 102,
+    amount: 300
+};
+
+function canReceiveTransfer(account, outgoing, incoming, request) {
+
 }
