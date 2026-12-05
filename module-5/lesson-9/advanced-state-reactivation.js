@@ -98,6 +98,7 @@ function canTransferByDailyLimit(account, outgoing, request) {
     return totalOutgoing <= account.dailyOutgoingLimit
 }
 */
+/*
 const account = {
     id: 102,
     status: "active",
@@ -126,3 +127,17 @@ function canReceiveTransfer(account, outgoing, incoming, request) {
     const projectedBalance = currentBalance + request.amount
     return projectedBalance <= account.maxIncomingBalance 
 }
+*/
+
+const processedTransferIds = new Set([
+    "TR-001",
+    "TR-002",
+    "TR-005"
+]);
+
+const request = {
+    id: "TR-002",
+    fromAccountId: 101,
+    toAccountId: 102,
+    amount: 300
+};
