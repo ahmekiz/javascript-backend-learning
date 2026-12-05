@@ -66,5 +66,17 @@ const request = {
 };
 
 function canTransferByDailyLimit(account, outgoing, request) {
-
+    if(typeof account !== 'object' || Array.isArray(account) || account === null) {
+        return null
+    }
+    if(typeof outgoing !== 'object' || Array.isArray(outgoing) || outgoing === null) {
+        return null
+    }
+    if(typeof request !== 'object' || Array.isArray(request) || request === null) {
+        return null
+    }
+    const requestFromAccountId = request.get(fromAccountId)
+    const requestToAccountId = request.get(toAccountId)
+    const outgoingAccountBalance = 
+    const totalOutgoing = outgoing.get(account.id)
 }
