@@ -146,7 +146,7 @@ function isDuplicateTransfer(processedTransferIds, request) {
     return processedTransferIds.has(request.id)
 }
 */
-
+/*
 const outgoing = new Map([
     [101, 250],
     [102, 100]
@@ -183,4 +183,25 @@ function applyTransfer(outgoing, incoming, processedTransferIds, request) {
     outgoing.set(request.fromAccountId, projectedOutgoing)
     incoming.set(request.toAccountId, projectedIncoming)
     processedTransferIds.add(request.id)
+}
+*/
+
+getCurrentBalance(account, outgoing, incoming)
+
+canTransferByDailyLimit(account, outgoing, request)
+
+canReceiveTransfer(account, outgoing, incoming, request)
+
+isDuplicateTransfer(processedTransferIds, request)
+
+applyTransfer(outgoing, incoming, processedTransferIds, request)
+
+function processTransfers(
+    accounts,
+    outgoing,
+    incoming,
+    processedTransferIds,
+    requests
+) {
+
 }
