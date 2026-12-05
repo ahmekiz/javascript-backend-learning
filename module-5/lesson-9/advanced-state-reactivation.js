@@ -40,14 +40,14 @@ const request = {
     toAccountId: 102,
     amount: 250
 };
-
+*/
 function getCurrentBalance(account, outgoing, incoming) {
     const totalOutgoing = outgoing.get(account.id) ?? 0
     const totalIncoming = incoming.get(account.id) ?? 0
     const currentBalance = (account.balance ?? 0) + totalIncoming - totalOutgoing
     return currentBalance
 }
-*/
+
 /*
 const account = {
     id: 101,
@@ -122,5 +122,7 @@ const request = {
 };
 
 function canReceiveTransfer(account, outgoing, incoming, request) {
-
+    const currentBalance = getCurrentBalance(account, outgoing, incoming)
+    const projectedBalance = currentBalance + request.amount
+    return projectedBalance <= account.maxIncomingBalance 
 }
