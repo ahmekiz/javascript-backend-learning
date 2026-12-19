@@ -16,3 +16,5 @@ const request = {
 const nextOutgoing = (workingOutgoing.get(request.fromAccountId) ?? 0) + request.amount
 workingOutgoing.set(request.fromAccountId, nextOutgoing)
 const nextIncomig = (workingIncoming.get(request.toAccountId) ?? 0) + request.amount
+workingIncoming.set(request.toAccountId, nextIncomig)
+workingProcessedTransferIds.add(request.id)
