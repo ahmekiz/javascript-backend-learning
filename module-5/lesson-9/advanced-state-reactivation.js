@@ -263,5 +263,15 @@ function processTransfers(
     processedTransferIds,
     requests
 ) {
-
+    const workingOutgoing = new Map(outgoing)
+    const workingIncoming = new Map(incoming)
+    const workingProcessedTransferIds = new Set(processedTransferIds)
+    const toAccount = accounts.find(acc => acc.id === request.toAccountId)
+    const fromAccount = accounts.find(acc => acc.id === request.fromAccountId)
+    const workingIncomingCost = toAccount.balance + request.amount
+    const workingOutgoingCost = fromAccount.balance - request.amount
+    toAccount.balance === workingIncomingCost
+    fromAccount.balance === workingOutgoingCost
+    workingIncoming.set(toAccount.id, request.amount)
+    workingOutgoing.set(fromAccount.id, request.amount)
 }
