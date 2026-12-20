@@ -131,7 +131,7 @@ function processTransferBatch(accounts, batchState, requests) {
             result.rejectedTransferIds.push(req.transferId)
             continue
         }
-        if(req.toAccount === req.fromAccount) {
+        if(req.toAccountId === req.fromAccountId) {
             result.rejectedTransferIds.push(req.transferId)
             continue
         }
