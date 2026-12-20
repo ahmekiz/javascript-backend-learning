@@ -1,5 +1,3 @@
-const { request } = require("express");
-
 const accounts = [
     {
         id: 101,
@@ -137,8 +135,8 @@ function processTransferBatch(accounts, batchState, requests) {
         const fromAccount = accountById.get(req.fromAccountId)
         const batchStatusFromAccount = workingOutgoingByAccountId.get(fromAccount.id) ?? 0
         const batchStatusToAccount = workingIncomingByAccountId.get(toAccount.id) ?? 0
-        const currentOutgoing = batchStatusFromAccount + request.amount
-        const currentIncoming = batchStatusToAccount + request.amount
+        const currentOutgoing = batchStatusFromAccount + req.amount
+        const currentIncoming = batchStatusToAccount + req.amount
         const candidateIncomingBalance = currentIncoming + toAccount.balance - (workingOutgoingByAccountId.get(toAccount.id) ?? 0)
         const candidateOutgoingBalance = fromAccount.balance - currentOutgoing + (workingIncomingByAccountId.get(fromAccount.id) ?? 0)
         if(candidateIncomingBalance > toAccount.maxIncomingBalance) {
@@ -156,6 +154,7 @@ function processTransferBatch(accounts, batchState, requests) {
         batchState.processedTransferIds.push(req.transferId)
         batchState.outgoingByAccountId.set(fromAccount.id, currentOutgoing)
         batchState.incomingByAccountId.set(toAccount.id, currentIncoming)
+        workingProcessedTransferIds.add(req.transferId)
         result.acceptedTransferIds.push(req.transferId)
         result.accountSummaries.push({
             accountId: toAccount.id,
@@ -170,4 +169,5 @@ function processTransferBatch(accounts, batchState, requests) {
             finalProjectedBalance: candidateIncomingBalance
         })
     }
+    return result
 }
