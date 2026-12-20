@@ -108,31 +108,43 @@ function processTransferBatch(accounts, batchState, requests) {
     }
     for(const req of requests) {
         if(req === null || typeof req !== 'object' || Array.isArray(req)) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         if(!Number.isInteger(req.transferId) || req.transferId <= 0) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         if(!Number.isInteger(req.fromAccountId) || req.fromAccountId <= 0) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         if(!Number.isInteger(req.toAccountId) || req.toAccountId <= 0) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         if(!Number.isFinite(req.amount) || req.amount <= 0) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         if(workingProcessedTransferIds.has(req.transferId)) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
+            continue
+        }
+        if(req.toAccount === req.fromAccount) {
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         const toAccount = accountById.get(req.toAccountId)
         const fromAccount = accountById.get(req.fromAccountId)
+        if(!toAccount || !fromAccount) {
+            result.rejectedTransferIds.push(req.transferId)
+            continue
+        }
+        if(toAccount.status !== 'active' || fromAccount.status !== 'status') {
+            result.rejectedTransferIds.push(req.transferId)
+            continue
+        }
         const batchStatusFromAccount = workingOutgoingByAccountId.get(fromAccount.id) ?? 0
         const batchStatusToAccount = workingIncomingByAccountId.get(toAccount.id) ?? 0
         const currentOutgoing = batchStatusFromAccount + req.amount
@@ -140,33 +152,32 @@ function processTransferBatch(accounts, batchState, requests) {
         const candidateIncomingBalance = currentIncoming + toAccount.balance - (workingOutgoingByAccountId.get(toAccount.id) ?? 0)
         const candidateOutgoingBalance = fromAccount.balance - currentOutgoing + (workingIncomingByAccountId.get(fromAccount.id) ?? 0)
         if(candidateIncomingBalance > toAccount.maxIncomingBalance) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         if(currentOutgoing > fromAccount.dailyOutgoingLimit) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
         if(candidateOutgoingBalance < 0) {
-            result.rejectedTransferIds.push(req)
+            result.rejectedTransferIds.push(req.transferId)
             continue
         }
-        batchState.processedTransferIds.push(req.transferId)
-        batchState.outgoingByAccountId.set(fromAccount.id, currentOutgoing)
-        batchState.incomingByAccountId.set(toAccount.id, currentIncoming)
+        workingOutgoingByAccountId.set(fromAccount.id, currentOutgoing)
+        workingIncomingByAccountId.set(toAccount.id, currentIncoming)
         workingProcessedTransferIds.add(req.transferId)
         result.acceptedTransferIds.push(req.transferId)
         result.accountSummaries.push({
             accountId: toAccount.id,
-            addedOutgoing: req.amount,
-            addedIncoming:  0,
-            finalProjectedBalance: candidateOutgoingBalance
+            addedOutgoing: 0,
+            addedIncoming:  req.amount,
+            finalProjectedBalance: candidateIncomingBalance
         })
         result.accountSummaries.push({
             accountId: fromAccount.id,
-            addedOutgoing: 0,
-            addedIncoming: req.amount,
-            finalProjectedBalance: candidateIncomingBalance
+            addedOutgoing: req.amount,
+            addedIncoming: 0,
+            finalProjectedBalance: candidateOutgoingBalance
         })
     }
     return result
