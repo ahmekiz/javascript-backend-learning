@@ -1,3 +1,5 @@
+const { request } = require("express");
+
 const accounts = [
     {
         id: 101,
@@ -68,7 +70,6 @@ function processTransferBatch(accounts, batchState, requests) {
         return null
     }
     const accountById = new Map()
-    const requestById = new Map()
     for(const acc of accounts) {
         if(acc === null || typeof acc !== 'object' || Array.isArray(acc)) {
             return null
@@ -76,13 +77,16 @@ function processTransferBatch(accounts, batchState, requests) {
         if(!Number.isInteger(acc.id) || acc.id <= 0) {
             return null
         }
-        if(!Number.isInteger(acc.balance) || acc.balance < 0) {
+        if(!Number.isFinite(acc.balance) || acc.balance < 0) {
             return null
         }
-        if(!Number.isInteger(acc.dailyOutgoingLimit) || acc.dailyOutgoingLimit <= 0) {
+        if(!Number.isFinite(acc.dailyOutgoingLimit) || acc.dailyOutgoingLimit < 0) {
             return null
         }
-        if(!Number.isInteger(acc.maxIncomingBalance) || acc.maxIncomingBalance <= 0) {
+        if(!Number.isFinite(acc.maxIncomingBalance) || acc.maxIncomingBalance < 0) {
+            return null
+        }
+        if(typeof acc.status !== 'string') {
             return null
         }
         accountById.set(acc.id, acc)
@@ -96,7 +100,7 @@ function processTransferBatch(accounts, batchState, requests) {
     if(!(batchState.incomingByAccountId instanceof Map)) {
         return null
     }
-    const workingProcessedTransferIds = [...batchState.processedTransferIds]
+    const workingProcessedTransferIds = new Set(batchState.processedTransferIds)
     const workingOutgoingByAccountId = new Map(batchState.outgoingByAccountId)
     const workingIncomingByAccountId = new Map(batchState.incomingByAccountId)
     const result = {
@@ -106,20 +110,64 @@ function processTransferBatch(accounts, batchState, requests) {
     }
     for(const req of requests) {
         if(req === null || typeof req !== 'object' || Array.isArray(req)) {
-            return null
+            result.rejectedTransferIds.push(req)
+            continue
         }
         if(!Number.isInteger(req.transferId) || req.transferId <= 0) {
-            return null
+            result.rejectedTransferIds.push(req)
+            continue
         }
         if(!Number.isInteger(req.fromAccountId) || req.fromAccountId <= 0) {
-            return null
+            result.rejectedTransferIds.push(req)
+            continue
         }
         if(!Number.isInteger(req.toAccountId) || req.toAccountId <= 0) {
-            return null
+            result.rejectedTransferIds.push(req)
+            continue
         }
-        if(!Number.isInteger(req.amount) || req.amount <= 0) {
-            return null
+        if(!Number.isFinite(req.amount) || req.amount <= 0) {
+            result.rejectedTransferIds.push(req)
+            continue
         }
-        requestById.set(req.id, req)
+        if(workingProcessedTransferIds.has(req.transferId)) {
+            result.rejectedTransferIds.push(req)
+            continue
+        }
+        const toAccount = accountById.get(req.toAccountId)
+        const fromAccount = accountById.get(req.fromAccountId)
+        const batchStatusFromAccount = workingOutgoingByAccountId.get(fromAccount.id) ?? 0
+        const batchStatusToAccount = workingIncomingByAccountId.get(toAccount.id) ?? 0
+        const currentOutgoing = batchStatusFromAccount + request.amount
+        const currentIncoming = batchStatusToAccount + request.amount
+        const candidateIncomingBalance = currentIncoming + toAccount.balance - (workingOutgoingByAccountId.get(toAccount.id) ?? 0)
+        const candidateOutgoingBalance = fromAccount.balance - currentOutgoing + (workingIncomingByAccountId.get(fromAccount.id) ?? 0)
+        if(candidateIncomingBalance > toAccount.maxIncomingBalance) {
+            result.rejectedTransferIds.push(req)
+            continue
+        }
+        if(currentOutgoing > fromAccount.dailyOutgoingLimit) {
+            result.rejectedTransferIds.push(req)
+            continue
+        }
+        if(candidateOutgoingBalance < 0) {
+            result.rejectedTransferIds.push(req)
+            continue
+        }
+        batchState.processedTransferIds.push(req.transferId)
+        batchState.outgoingByAccountId.set(fromAccount.id, currentOutgoing)
+        batchState.incomingByAccountId.set(toAccount.id, currentIncoming)
+        result.acceptedTransferIds.push(req.transferId)
+        result.accountSummaries.push({
+            accountId: toAccount.id,
+            addedOutgoing: req.amount,
+            addedIncoming:  0,
+            finalProjectedBalance: candidateOutgoingBalance
+        })
+        result.accountSummaries.push({
+            accountId: fromAccount.id,
+            addedOutgoing: 0,
+            addedIncoming: req.amount,
+            finalProjectedBalance: candidateIncomingBalance
+        })
     }
 }
