@@ -58,5 +58,56 @@ const requests = [
 ];
 
 function processTransferBatch(accounts, batchState, requests) {
-
+    if(!Array.isArray(accounts)) {
+        return null
+    }
+    if(!Array.isArray(requests)) {
+        return null
+    }
+    if(typeof batchState !== 'object' || batchState === null || Array.isArray(batchState)) {
+        return null
+    }
+    for(const acc of accounts) {
+        if(acc === null || typeof acc !== 'object' || Array.isArray(acc)) {
+            return null
+        }
+        if(!Number.isInteger(acc.id) || acc.id <= 0) {
+            return null
+        }
+        if(!Number.isInteger(acc.balance) || acc.balance < 0) {
+            return null
+        }
+        if(!Number.isInteger(acc.dailyOutgoingLimit) || acc.dailyOutgoingLimit <= 0) {
+            return null
+        }
+        if(!Number.isInteger(acc.maxIncomingBalance) || acc.maxIncomingBalance <= 0) {
+            return null
+        }
+    }
+    for(const req of requests) {
+        if(req === null || typeof req !== 'object' || Array.isArray(req)) {
+            return null
+        }
+        if(!Number.isInteger(req.transferId) || req.transferId <= 0) {
+            return null
+        }
+        if(!Number.isInteger(req.fromAccountId) || req.fromAccountId <= 0) {
+            return null
+        }
+        if(!Number.isInteger(req.toAccountId) || req.toAccountId <= 0) {
+            return null
+        }
+        if(!Number.isInteger(req.amount) || req.amount <= 0) {
+            return null
+        }
+    }
+    if(!Array.isArray(batchState.processedTransferIds)) {
+        return null
+    }
+    if(!(batchState.outgoingByAccountId instanceof Map)) {
+        return null
+    }
+    if(!(batchState.incomingByAccountId instanceof Map)) {
+        return null
+    }
 }
