@@ -141,7 +141,7 @@ function processTransferBatch(accounts, batchState, requests) {
             result.rejectedTransferIds.push(req.transferId)
             continue
         }
-        if(toAccount.status !== 'active' || fromAccount.status !== 'status') {
+        if(toAccount.status !== 'active' || fromAccount.status !== 'active') {
             result.rejectedTransferIds.push(req.transferId)
             continue
         }
@@ -180,5 +180,8 @@ function processTransferBatch(accounts, batchState, requests) {
             finalProjectedBalance: candidateOutgoingBalance
         })
     }
+    batchState.processedTransferIds = Array.from(workingProcessedTransferIds)
+    batchState.outgoingByAccountId = new Map(workingOutgoingByAccountId)
+    batchState.incomingByAccountId = new Map(workingIncomingByAccountId)
     return result
 }
