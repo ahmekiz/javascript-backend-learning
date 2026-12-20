@@ -87,6 +87,23 @@ function processTransferBatch(accounts, batchState, requests) {
         }
         accountById.set(acc.id, acc)
     }
+    if(!Array.isArray(batchState.processedTransferIds)) {
+        return null
+    }
+    if(!(batchState.outgoingByAccountId instanceof Map)) {
+        return null
+    }
+    if(!(batchState.incomingByAccountId instanceof Map)) {
+        return null
+    }
+    const workingProcessedTransferIds = [...batchState.processedTransferIds]
+    const workingOutgoingByAccountId = new Map(batchState.outgoingByAccountId)
+    const workingIncomingByAccountId = new Map(batchState.incomingByAccountId)
+    const result = {
+        acceptedTransferIds: [],
+        rejectedTransferIds: [],
+        accountSummaries: []
+    }
     for(const req of requests) {
         if(req === null || typeof req !== 'object' || Array.isArray(req)) {
             return null
@@ -105,22 +122,4 @@ function processTransferBatch(accounts, batchState, requests) {
         }
         requestById.set(req.id, req)
     }
-    if(!Array.isArray(batchState.processedTransferIds)) {
-        return null
-    }
-    if(!(batchState.outgoingByAccountId instanceof Map)) {
-        return null
-    }
-    if(!(batchState.incomingByAccountId instanceof Map)) {
-        return null
-    }
-    const workingProcessedTransferIds = [...batchState.processedTransferIds]
-    const workingOutgoingByAccountId = new Map(batchState.outgoingByAccountId)
-    const workingIncomingByAccountId = new Map(batchState.incomingByAccountId)
-    const result = {
-        acceptedTransferIds: [],
-        rejectedTransferIds: [],
-        accountSummaries: []
-    }
-    
 }
